@@ -101,48 +101,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </main>
 <dialog id="promotion"><form method="dialog"><h2>Elegí la promoción</h2><div class="row"><button value="q">Dama</button><button value="r">Torre</button><button value="b">Alfil</button><button value="n">Caballo</button><button value="cancel">Cancelar</button></div></form></dialog>
 /* Bootstrap del Worker: corre DENTRO del worker. */
-function workerBootstrap(){
-  let runtime=null;
-  self.onmessage=async e=>{
-    const data=e.data;
-    if(data.type==='init'){
-      try{
-        const {default: createRules}=await import(data.engineJs);
-        runtime=await createRules({wasmBinary:data.wasm,print:()=>{},printErr:()=>{}});
-        postMessage({type:'ready'});
-      }catch(err){postMessage({type:'error',message:String(err)});}
-      return;
-    }
-    if(data.type!=='search'||!runtime)return;
-    let b;
-    try{
-      b=new runtime.Board('crazyhouse',data.base);
-      for(const move of data.moves){if(!b.push(move))throw Error('Historial inválido');}
-      const result=bestLine(b,data.depth,data.ms,info=>postMessage({type:'progress',id:data.id,info}));
-      postMessage({type:'best',id:data.id,info:result});
-    }catch(err){postMessage({type:'error',id:data.id,message:String(err)});}
-    finally{if(b)b.delete();}
-  };
-}
-
-function buildWorkerSource(){
-  return [
-    '/* GPL-3.0-or-later. Crazyhouse search worker (generado). */',
-    'const VALUES=' + JSON.stringify(VALUES) + ';',
-    'const MATE=' + MATE + ', STOP={};',
-    'const col=' + col.toString() + ';',
-    'const role=' + role.toString() + ';',
-    'const idx=' + idx.toString() + ';',
-    'const gap=' + gap.toString() + ';',
-    'const splitMoves=' + splitMoves.toString() + ';',
-    describe.toString(),
-    evaluate.toString(),
-    order.toString(),
-    searchSteps.toString(),
-    bestLine.toString(),
-    '(' + workerBootstrap.toString() + ')();'
-  ].join('\n');
-}
 <script type="module">
 const ENGINE_CDN='https://cdn.jsdelivr.net/npm/ffish-es6@0.7.10/';
 const ENGINE_JS=ENGINE_CDN+'ffish.js';
@@ -262,6 +220,48 @@ function bestLine(board,limit,ms,stream){
     if(step.done)return step.value;
     if(step.value)stream?.(step.value);
   }
+}
+function workerBootstrap(){
+  let runtime=null;
+  self.onmessage=async e=>{
+    const data=e.data;
+    if(data.type==='init'){
+      try{
+        const {default: createRules}=await import(data.engineJs);
+        runtime=await createRules({wasmBinary:data.wasm,print:()=>{},printErr:()=>{}});
+        postMessage({type:'ready'});
+      }catch(err){postMessage({type:'error',message:String(err)});}
+      return;
+    }
+    if(data.type!=='search'||!runtime)return;
+    let b;
+    try{
+      b=new runtime.Board('crazyhouse',data.base);
+      for(const move of data.moves){if(!b.push(move))throw Error('Historial inválido');}
+      const result=bestLine(b,data.depth,data.ms,info=>postMessage({type:'progress',id:data.id,info}));
+      postMessage({type:'best',id:data.id,info:result});
+    }catch(err){postMessage({type:'error',id:data.id,message:String(err)});}
+    finally{if(b)b.delete();}
+  };
+}
+
+function buildWorkerSource(){
+  return [
+    '/* GPL-3.0-or-later. Crazyhouse search worker (generado). */',
+    'const VALUES=' + JSON.stringify(VALUES) + ';',
+    'const MATE=' + MATE + ', STOP={};',
+    'const col=' + col.toString() + ';',
+    'const role=' + role.toString() + ';',
+    'const idx=' + idx.toString() + ';',
+    'const gap=' + gap.toString() + ';',
+    'const splitMoves=' + splitMoves.toString() + ';',
+    describe.toString(),
+    evaluate.toString(),
+    order.toString(),
+    searchSteps.toString(),
+    bestLine.toString(),
+    '(' + workerBootstrap.toString() + ')();'
+  ].join('\n');
 }
 
 /* GPL-3.0-or-later. PCA-Chess Crazyhouse demo. */
