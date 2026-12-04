@@ -616,7 +616,7 @@ function blink(){
 async function init(){
  try{
    if(typeof WebAssembly!=='object')throw Error('Este navegador no tiene WebAssembly habilitado.');
-   workerSource=$('worker-src').textContent;
+   workerSource=buildWorkerSource();
    try{rule=await loadRules();}
    catch(err){throw Error('No se pudo cargar el motor desde el CDN. Revisá la conexión y recargá la página. '+errorText(err),{cause:err});}
    board=new rule.Board('crazyhouse');
