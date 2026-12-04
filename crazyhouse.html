@@ -77,7 +77,7 @@ dialog{border:1px solid var(--line);border-radius:9px;padding:17px;color:var(--i
 <section class="card panel" aria-label="Sugerencia y evaluación">
 <h2>Análisis del motor</h2>
 <div class="engine-view" aria-live="polite"><div class="eval-bar" aria-hidden="true"><div class="eval-fill" id="eval-fill" style="width:50%"></div></div><div class="telemetry"><span class="badge" id="score">Sin evaluar</span><span class="chip" id="depth">Prof. —</span><span class="chip" id="meta">—</span></div><div class="small" id="engine-state" style="margin-top:5px">Cargando motor desde el CDN…</div><div id="pv" class="pv-line"></div></div>
-<div class="row"><button type="button" class="primary" id="analyze">Analizar posición</button><button type="button" id="blink" disabled>Repetir titileo</button></div>
+<div class="row"><button type="button" class="primary" id="analyze">Analizar posición</button><button type="button" id="force-move" disabled>Forzar jugada</button><button type="button" id="blink" disabled>Repetir titileo</button></div>
 <p class="hint">El gris titilante y la flecha azul marcan la sugerencia. Si el motor propone colocar una pieza, titila solo el destino.</p>
 </section>
 <section class="card panel" aria-label="Posición y jugadas">
@@ -222,31 +222,31 @@ function* searchSteps(board,limit,ms){
   return {...result,nodes};
 }
 
-async function bestLineAsync(board,limit,ms,stream,isCancelled){
-  if(!board||typeof board.legalMoves!=='function')throw Error('Tablero inválido para búsqueda.');
-  if(!Number.isFinite(limit)||limit<1||!Number.isFinite(ms)||ms<=0)throw Error('Parámetros de búsqueda inválidos.');
-  if(isCancelled!==undefined&&typeof isCancelled!=='function')throw Error('Predicado de cancelación inválido.');
-  if(isCancelled?.())return null;
-  const steps=searchSteps(board,limit,ms);
-  let done=false;
-  try{
-    while(true){
-      if(isCancelled?.())return null;
-      const sliceEnd=performance.now()+8;
-      do{
-        if(isCancelled?.())return null;
-        const step=steps.next();
-        if(step.done){done=true;return isCancelled?.()?null:step.value;}
-        if(step.value&&!isCancelled?.())stream?.(step.value);
-      }while(performance.now()<sliceEnd);
-      await new Promise(resolve=>setTimeout(resolve,0));
-    }
-  }finally{
-    if(!done)steps.return();
-  }
-}
 function workerBootstrap(){
   let runtime=null, activeToken=0, pending=Promise.resolve();
+  async function bestLineAsync(board,limit,ms,stream,isCancelled){
+    if(!board||typeof board.legalMoves!=='function')throw Error('Tablero inválido para búsqueda.');
+    if(!Number.isFinite(limit)||limit<1||!Number.isFinite(ms)||ms<=0)throw Error('Parámetros de búsqueda inválidos.');
+    if(isCancelled!==undefined&&typeof isCancelled!=='function')throw Error('Predicado de cancelación inválido.');
+    if(isCancelled?.())return null;
+    const steps=searchSteps(board,limit,ms);
+    let done=false;
+    try{
+      while(true){
+        if(isCancelled?.())return null;
+        const sliceEnd=performance.now()+8;
+        do{
+          if(isCancelled?.())return null;
+          const step=steps.next();
+          if(step.done){done=true;return isCancelled?.()?null:step.value;}
+          if(step.value&&!isCancelled?.())stream?.(step.value);
+        }while(performance.now()<sliceEnd);
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+    }finally{
+      if(!done)steps.return();
+    }
+  }
   self.onmessage=async e=>{
     const data=e.data;
     if(!data||typeof data.type!=='string'){
@@ -304,7 +304,7 @@ function workerBootstrap(){
 }
 
 function buildWorkerSource(){
-  if(typeof bestLineAsync!=='function'||typeof workerBootstrap!=='function')throw Error('Faltan funciones del Worker.');
+  if(typeof searchSteps!=='function'||typeof workerBootstrap!=='function')throw Error('Faltan funciones del Worker.');
   return [
     '/* GPL-3.0-or-later. Crazyhouse search worker (generado). */',
     'const VALUES=' + JSON.stringify(VALUES) + ';',
@@ -318,7 +318,6 @@ function buildWorkerSource(){
     evaluate.toString(),
     order.toString(),
     searchSteps.toString(),
-    bestLineAsync.toString(),
     '(' + workerBootstrap.toString() + ')();'
   ].join('\n');
 }
@@ -477,6 +476,29 @@ function allocateCpuSearch(remainingMs,totalMs,ply,movesCount,inCheck){
 function stopEvalClock(){
   if(evalClock){clearInterval(evalClock);evalClock=0;}
 }
+function isGameInProgress(){
+  return mode==='cpu'&&!gameOver&&!flagged&&(path.length>0||request?.kind==='cpu');
+}
+function canForceMove(){
+  return mode==='cpu'&&!gameOver&&!flagged&&cursor===path.length&&turn()!==human&&request?.kind==='cpu'&&Boolean(request.lastInfo?.move&&legal.includes(request.lastInfo.move));
+}
+function syncControls(){
+  const locked=mode!=='cpu'||isGameInProgress();
+  if($('human'))$('human').disabled=locked;
+  if($('time-control'))$('time-control').disabled=locked;
+  if($('level'))$('level').disabled=locked;
+  if($('force-move'))$('force-move').disabled=!canForceMove();
+}
+function forceMove(){
+  if(!canForceMove()){
+    if(mode==='cpu'&&request?.kind==='cpu')tell('El motor todavía no tiene una jugada lista para forzar.',true);
+    return;
+  }
+  const active=request, info=active.lastInfo;
+  cancel();
+  showEvaluation(info,true,active);
+  commit(info.move,true);
+}
 function cancel(){
   clearTimeout(delay);clearTimeout(engineTimeout);stopEvalClock();seq++;
   const active=request;
@@ -486,6 +508,7 @@ function cancel(){
     catch(err){workerFailed(err);}
   }
   releaseLocal();
+  syncControls();
 }
 function clearSuggestion(){
  suggestion=null;
@@ -567,7 +590,7 @@ function render(){
  else if(mode==='cpu'&&!gameOver)label+=turn()===human?' · tu turno':' · turno de la CPU';
  $('status').textContent=label;
  $('mode-analyze').setAttribute('aria-pressed',mode==='analyze');$('mode-cpu').setAttribute('aria-pressed',mode==='cpu');
- $('human').disabled=mode!=='cpu';$('time-control').disabled=mode!=='cpu';
+ syncControls();
  renderClocks();
  $('analyze').disabled=mode!=='analyze'||gameOver;
  $('back').disabled=cursor<1;$('forward').disabled=cursor===path.length;$('live').disabled=cursor===path.length;
@@ -662,12 +685,14 @@ function engineOut(m){
  if(!request||m.id!==request.id)return;
  const active=request;
  if(m.type==='progress'){
+   if(m.info&&m.info.move)active.lastInfo=m.info;
    showEvaluation(m.info,false,active);
+   syncControls();
    return;
  }
  if(m.type!=='best')return;
  const kind=active.kind;request=null;
- clearTimeout(engineTimeout);stopEvalClock();
+ clearTimeout(engineTimeout);stopEvalClock();syncControls();
  if(kind==='cpu'){
    if(mode!=='cpu'||turn()===human||cursor!==path.length)return;
    if(m.info.move&&legal.includes(m.info.move)){
@@ -679,7 +704,7 @@ function engineOut(m){
 function engineFailed(error){
  const message=errorText(error);
  console.error('[Crazyhouse] Error de análisis:',message);
- closeWorker();clearTimeout(engineTimeout);stopEvalClock();releaseLocal();request=null;
+ closeWorker();clearTimeout(engineTimeout);stopEvalClock();releaseLocal();request=null;syncControls();
  $('engine-state').textContent='El motor no pudo responder';
  tell('Error del motor: '+message+(workerFailure?' El Worker había fallado: '+workerFailure:''),true);
 }
@@ -745,7 +770,8 @@ function begin(kind){
    }
  }catch(err){engineFailed(err);return;}
  const id=++seq;
- request={id,kind,startedAt:performance.now(),lastNodes:null,data:{type:'search',id,base,moves:path.slice(0,cursor).map(x=>x.uci),depth,ms}};
+ request={id,kind,startedAt:performance.now(),lastNodes:null,lastInfo:null,data:{type:'search',id,base,moves:path.slice(0,cursor).map(x=>x.uci),depth,ms}};
+ syncControls();
  $('depth').textContent='Prof. 0/'+depth;
  updateMeta(request,null);
  $('engine-state').textContent=kind==='cpu'?'CPU analizando ('+(ms/1000).toFixed(1)+' s asignados)…':'Buscando jugadas…';
@@ -845,10 +871,10 @@ async function init(){
        catch{$('fen').focus();$('fen').select();tell('El FEN quedó seleccionado. Usá Ctrl+C o copiar en tu dispositivo.');}
      },
      back:()=>jump(cursor-1),forward:()=>jump(cursor+1),live:()=>jump(path.length),
-     analyze:()=>{if(mode==='analyze')begin('analyze');},blink
+     analyze:()=>{if(mode==='analyze')begin('analyze');},'force-move':forceMove,blink
    }))$(id).onclick=fn;
-   $('human').onchange=()=>{human=$('human').value;flip=human==='b';if(mode==='cpu')resetClocks();jump(cursor);};
-   $('time-control').onchange=()=>{if(mode==='cpu'){cancel();resetClocks();render();schedule();}};
+   $('human').onchange=()=>{if(isGameInProgress())return;human=$('human').value;flip=human==='b';if(mode==='cpu')resetClocks();jump(cursor);};
+   $('time-control').onchange=()=>{if(isGameInProgress())return;if(mode==='cpu'){cancel();resetClocks();render();schedule();}};
    $('promotion').onclose=()=>{
       const match=pendingPromotion?.find(m=>m.endsWith($('promotion').returnValue));
       pendingPromotion=null;
