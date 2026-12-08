@@ -8,7 +8,7 @@
 :root{color-scheme:light;--bg:#eef2f6;--ink:#172c3b;--muted:#495f70;--line:#d6e0e7;--surface:#fff;--navy:#172e43;--blue:#1d50ab;--cyan:#c5e8ff;--light:#F5F5DC;--dark:#C19A6B}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.42 system-ui,-apple-system,sans-serif}
 header{background:var(--navy);color:#fff;border-bottom:3px solid #8dd0fc}
-.top{max-width:1090px;margin:auto;padding:8px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{width:100%;margin:0;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h2,p{margin:0}
 .clocks{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.clocks[hidden]{display:none}
 .clock{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.2;font-variant-numeric:tabular-nums;background:#223e57;color:#e7f2fb;border:1px solid #486b89;padding:5px 10px;border-radius:8px;font-weight:700}
@@ -16,7 +16,7 @@ h2,p{margin:0}
 .clock.active{background:#1d50ab;border-color:#8dd0fc;color:#fff}.clock.active .clock-side{color:#dceeff}
 .clock.low{background:#7f1d1d;border-color:#fca5a5;color:#fff}.clock.low .clock-side{color:#fee2e2}
 .local{font-size:12px;color:var(--cyan);border:1px solid #6288a4;padding:4px 9px;border-radius:999px;font-weight:700}
-main{max-width:1090px;margin:auto;padding:16px 22px 31px}.layout{display:grid;grid-template-columns:minmax(0,550px) minmax(310px,1fr);gap:17px;align-items:start}
+main{width:100%;margin:0;padding:14px 16px 28px}.layout{display:grid;grid-template-columns:minmax(0,550px) minmax(340px,1fr);gap:16px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:13px}.table{padding:12px}.aside{display:grid;gap:12px}.panel{padding:13px 14px}
 h2{font-size:16px;margin-bottom:8px;letter-spacing:-.015em}.small,.hint{color:var(--muted);font-size:13px}.hint{margin-top:10px}
 .board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;position:relative;isolation:isolate;overflow:hidden;border-radius:4px;border:1px solid #666851}
@@ -41,17 +41,47 @@ button.pocket-piece{padding:3px 6px;font-size:16px;min-width:42px}.pocket-piece[
 .row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.row+.row{margin-top:8px}
 select{font-size:13px;max-width:100%}label.compact{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:650}
 .badge{font-weight:750;color:#153a74;font-variant-numeric:tabular-nums;background:#e8f2ff;padding:4px 7px;border-radius:5px}
-.engine-view{background:#f3f7fb;border-radius:7px;padding:8px 9px;margin:9px 0;min-height:76px;overflow-wrap:anywhere}
-.eval-bar{height:8px;border-radius:999px;background:#243849;border:1px solid #b9cbd9;overflow:hidden;margin-bottom:7px}
-.eval-fill{height:100%;background:#fff;transition:width .22s ease}
-.telemetry{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.chip{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#27445d;background:#e4edf5;padding:3px 7px;border-radius:5px}
-.pv-line{margin-top:6px;font:12.5px/1.4 ui-monospace,monospace;color:var(--ink)}
+
 .history{margin:5px 0 0;padding:4px 0;max-height:130px;overflow:auto;display:flex;gap:5px;flex-wrap:wrap;align-content:flex-start}
 .history button{min-height:29px;padding:2px 7px;font-size:12px}.history button[aria-current=true]{background:#ddeaff;border-color:#4774bc}
 textarea{resize:vertical;display:block;width:100%;background:#f9fbfc;border:1px solid #b9cbd9;border-radius:7px;font:12.5px/1.4 ui-monospace,monospace;padding:7px 8px;margin:7px 0;min-height:56px}
 #error{font-size:13px;color:#a21725;min-height:0;margin-top:6px}.error{color:#a21725}.tail{margin-top:13px;color:var(--muted);font-size:12px}.tail a{color:#153f90}
 dialog{border:1px solid var(--line);border-radius:9px;padding:17px;color:var(--ink)}dialog::backdrop{background:#10253888}dialog h2{margin-bottom:9px}
+/* --- PANEL MOTOR ESTILO TERMINAL --- */
+.engine-box{display:flex;flex-direction:column;height:300px;padding:0;overflow:hidden;
+  background:#0c0c0c;border:1px solid #333;border-radius:9px;
+  font-family:ui-monospace,'JetBrains Mono',monospace}
+.engine-box .terminal-header{display:flex;align-items:center;gap:8px;
+  background:#1a1a1a;padding:8px 12px;border-bottom:1px solid #333;user-select:none}
+.engine-box .terminal-dots{display:flex;gap:6px}
+.engine-box .terminal-dot{width:11px;height:11px;border-radius:50%}
+.engine-box .terminal-dot.red{background:#ff5f56}
+.engine-box .terminal-dot.yellow{background:#ffbd2e}
+.engine-box .terminal-dot.green{background:#27c93f}
+.engine-box .terminal-title{flex:1;text-align:center;font-size:.78em;color:#888;letter-spacing:.5px}
+.engine-box .engine-led{width:10px;height:10px;border-radius:50%;background:#000}
+.engine-box .engine-led.active{background:#22c55e;box-shadow:0 0 10px #22c55e}
+.engine-box .engine-led.searching{background:#eab308;box-shadow:0 0 8px #eab308;animation:engLed 1.2s infinite alternate}
+.engine-box .engine-led.disconnected{background:#ef4444}
+@keyframes engLed{from{opacity:.55}to{opacity:1}}
+.engine-box .terminal-body{flex:1;overflow-y:auto;padding:10px 14px;color:#00ff41;
+  font-size:.82em;line-height:1.45;scrollbar-width:thin;scrollbar-color:#333 transparent}
+.engine-box .terminal-body::-webkit-scrollbar{width:6px}
+.engine-box .terminal-body::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+.engine-box .terminal-line{white-space:pre-wrap;margin-bottom:2px;opacity:.95}
+.engine-box .terminal-line.pv{color:#94a3b8}
+.engine-box .terminal-line.best{font-weight:bold;text-shadow:0 0 8px currentColor}
+.engine-box .terminal-line.up{color:#00ff41}
+.engine-box .terminal-line.down{color:#ff5f56}
+.engine-box .terminal-line.mate{color:#eab308;font-weight:bold;text-shadow:0 0 8px #eab308}
+.engine-box .terminal-line.error{color:#ff6b6b}
+.engine-box .terminal-line.watch{color:#7dd3fc;background:rgba(125,211,252,.05);
+  padding:2px 4px;border-left:2px solid #7dd3fc;margin-top:4px}
+.engine-box .terminal-line.watch .lbl{color:#64748b}
+.engine-box .cursor{display:inline-block;width:7px;height:1.05em;background:#00ff41;
+  margin-left:2px;vertical-align:text-bottom}
+.engine-box .cursor.idle{animation:engBlink 1s step-end infinite}
+@keyframes engBlink{50%{opacity:0}}
 @media(max-width:760px){main{padding:10px 10px 24px}.top{padding:7px 12px}.layout{grid-template-columns:1fr;gap:10px}.table{padding:7px;max-width:550px;width:100%;margin:auto}.aside{gap:8px}.panel{padding:10px 11px}.sq{font-size:clamp(26px,8vw,47px)}}
 </style>
 </head>
@@ -94,7 +124,22 @@ dialog{border:1px solid var(--line);border-radius:9px;padding:17px;color:var(--i
 </section>
 <section class="card panel" aria-label="Sugerencia y evaluación">
 <h2>Análisis del motor</h2>
-<div class="engine-view" aria-live="polite"><div class="eval-bar" aria-hidden="true"><div class="eval-fill" id="eval-fill" style="width:50%"></div></div><div class="telemetry"><span class="badge" id="score">Sin evaluar</span><span class="chip" id="depth">Prof. —</span><span class="chip" id="meta">—</span></div><div class="small" id="engine-state" style="margin-top:5px">Cargando motor desde el CDN…</div><div id="pv" class="pv-line"></div></div>
+<div class="engine-box" id="engine-box">
+  <div class="terminal-header">
+    <div class="terminal-dots">
+      <div class="terminal-dot red"></div>
+      <div class="terminal-dot yellow"></div>
+      <div class="terminal-dot green"></div>
+    </div>
+    <div class="terminal-title">engine — uci-monitor</div>
+    <div id="engine-led" class="engine-led" aria-hidden="true"></div>
+  </div>
+  <div class="terminal-body" id="engine-terminal" role="log" aria-live="polite">
+    <div class="terminal-line">root@engine:~# ./analyze --variant crazyhouse</div>
+    <div class="terminal-line watch" id="engine-watch"><span class="lbl">[idle]</span>  nodos —  t=0.0s  worker<span class="cursor idle" id="engine-cursor"></span></div>
+  </div>
+</div>
+<p class="small" id="engine-state" style="margin-top:6px">Cargando motor desde el CDN…</p>
 <div class="row"><button type="button" class="primary" id="analyze">Analizar posición</button><button type="button" id="force-move" disabled>Forzar jugada</button><button type="button" id="blink" disabled>Repetir titileo</button></div>
 <p class="hint">El gris titilante y la flecha azul marcan la sugerencia. Si el motor propone colocar una pieza, titila solo el destino.</p>
 </section>
@@ -351,7 +396,8 @@ const MAX_POOL={K:1,k:1,q:2,r:4,b:4,n:4,p:16};
 let rule, board, base='', path=[], cursor=0, mode='analyze', prevMode='analyze', flip=false, human='w';
 let position={}, legal=[], selected=null, last=null, gameOver=false, pendingPromotion=null;
 let wasm, workerSource, worker=null, workerUrl=null, workerReady=false, request=null, seq=0, delay=0, suggestion=null, drag=null;
-let engineTimeout=0, evalClock=0, blinkTimer=0, lastHighlightedPv='', localTask=null, workerFailure='';
+const MAX_ENGINE_LINES=60;
+let engineTimeout=0, blinkTimer=0, lastHighlightedPv='', localTask=null, workerFailure='';
 let clocks={w:900000,b:900000}, clockTick=0, clockLast=0, flagged=null, pendingCpuMove=null;
 let draft=null, editorTool=null;
 let compatible=location.protocol==='file:'||new URLSearchParams(location.search).get('motor')==='compatible'||typeof Worker!=='function';
@@ -497,8 +543,43 @@ function allocateCpuSearch(remainingMs,totalMs,ply,movesCount,inCheck){
   const depth=ms<400?2:ms<1500?4:ms<6000?6:8;
   return [depth,ms];
 }
-function stopEvalClock(){
-  if(evalClock){clearInterval(evalClock);evalClock=0;}
+function pushEngineLine(text,cls){
+  const body=document.getElementById('engine-terminal');
+  const watch=document.getElementById('engine-watch');
+  if(!body||!watch)return;
+  const line=document.createElement('div');
+  line.className='terminal-line'+(cls?' '+cls:'');
+  line.textContent=text;
+  body.insertBefore(line,watch);
+  while(body.querySelectorAll('.terminal-line').length>MAX_ENGINE_LINES){
+    const first=body.querySelector('.terminal-line');
+    if(!first||first===watch)break;
+    first.remove();
+  }
+  body.scrollTop=body.scrollHeight;
+  refreshWatch();
+}
+function refreshWatch(){
+  const watch=document.getElementById('engine-watch');
+  const led=document.getElementById('engine-led');
+  if(!watch)return;
+  const info=request?.lastInfo;
+  let st,nodes,t,cls;
+  if(!request){
+    st='idle';nodes='—';t=0;cls='idle';
+  }else{
+    st=info?('prof '+info.depth+'/'+request.data.depth):'searching';
+    nodes=info&&Number.isFinite(info.nodes)?formatNodes(info.nodes):'—';
+    t=Math.max(0,(performance.now()-request.startedAt)/1000);
+    cls='searching';
+  }
+  watch.innerHTML=
+    `<span class="lbl">[${st}]</span>  nodos ${nodes}  t=${t.toFixed(1)}s  ${compatible?'compat':'worker'}`+
+    `<span class="cursor ${cls==='searching'?'':'idle'}"></span>`;
+  if(led){
+    led.className='engine-led '+
+      (request?'searching':(workerReady||compatible?'active':'disconnected'));
+  }
 }
 function isGameInProgress(){
   return mode==='cpu'&&!gameOver&&!flagged&&(path.length>0||request?.kind==='cpu'||Boolean(pendingCpuMove));
@@ -531,7 +612,7 @@ function forceMove(){
   commit(info.move,true);
 }
 function cancel(){
-  clearTimeout(delay);clearTimeout(engineTimeout);stopEvalClock();seq++;
+  clearTimeout(delay);clearTimeout(engineTimeout);seq++;
   const active=request;
   request=null;
   pendingCpuMove=null;
@@ -541,6 +622,7 @@ function cancel(){
   }
   releaseLocal();
   syncControls();
+  refreshWatch();
 }
 function sqToIdx(sq){
   if(typeof sq!=='string'||!/^[a-h][1-8]$/.test(sq))throw Error('Casilla inválida: '+sq);
@@ -702,8 +784,7 @@ function renderEditor(){
 }
 function clearSuggestion(){
  suggestion=null;lastHighlightedPv='';
- $('score').textContent='Sin evaluar';$('depth').textContent='Prof. —';$('meta').textContent='—';
- $('eval-fill').style.width='50%';$('pv').textContent='';$('blink').disabled=true;
+ $('blink').disabled=true;
  clearBlink();
 }
 function clearBlink(){
@@ -886,7 +967,7 @@ function schedule(){
  if(mode==='cpu'){
    if(cursor!==path.length){stopGameClock();$('engine-state').textContent='Volvé al final para continuar con la CPU';return;}
    startGameClock();
-   if(turn()===human){$('engine-state').textContent=$('pv').textContent?'Tu turno · último cálculo de la CPU':'Esperando tu jugada';return;}
+   if(turn()===human){$('engine-state').textContent=$('engine-terminal')?.querySelector('.terminal-line.best')?'Tu turno · último cálculo de la CPU':'Esperando tu jugada';return;}
    $('engine-state').textContent=isUntimedCpu()?'CPU analizando (sin reloj) · hacé clic en «Forzar jugada» para mover':'La CPU está gestionando su tiempo…';
    delay=setTimeout(()=>begin('cpu'),130);
  }else{
@@ -905,6 +986,7 @@ function workerOut(e){
  if(m.type==='ready'){
    workerReady=true;releaseWorkerUrl();
    if(request)try{worker.postMessage(request.data);}catch(err){workerFailed(err);}
+   refreshWatch();
    return;
  }
  if(m.type==='error'){
@@ -926,7 +1008,8 @@ function engineOut(m){
  }
  if(m.type!=='best')return;
  const kind=active.kind;request=null;
- clearTimeout(engineTimeout);stopEvalClock();
+ refreshWatch();
+ clearTimeout(engineTimeout);
  if(kind==='cpu'){
    if(mode!=='cpu'||turn()===human||cursor!==path.length){syncControls();return;}
    if(m.info.move&&legal.includes(m.info.move)){
@@ -946,7 +1029,8 @@ function engineOut(m){
 function engineFailed(error){
  const message=errorText(error);
  console.error('[Crazyhouse] Error de análisis:',message);
- closeWorker();clearTimeout(engineTimeout);stopEvalClock();releaseLocal();request=null;syncControls();
+ closeWorker();clearTimeout(engineTimeout);releaseLocal();request=null;syncControls();
+ pushEngineLine('error '+message,'error');
  $('engine-state').textContent='El motor no pudo responder';
  tell('Error del motor: '+message+(workerFailure?' El Worker había fallado: '+workerFailure:''),true);
 }
@@ -955,6 +1039,7 @@ function workerFailed(error){
  workerFailure=errorText(error);
  console.warn('[Crazyhouse] Worker no disponible. Paso al modo compatible:',workerFailure);
  closeWorker();clearTimeout(engineTimeout);wasm=null;compatible=true;
+ pushEngineLine('warn worker fallback: '+workerFailure,'error');
  if(request)startCompatible(request);
 }
 function startCompatible(job){
@@ -992,13 +1077,6 @@ function formatNodes(n){
  if(!Number.isFinite(n)||n<0)return '0 nodos';
  return n>=1000?(n/1000).toFixed(1)+'k nodos':n+' nodos';
 }
-function updateMeta(active,nodes){
- if(!active)return;
- const elapsed=Math.max(0,(performance.now()-active.startedAt)/1000);
- const limit=(active.data.ms/1000).toFixed(active.data.ms%1000?1:0);
- const timeText=active.kind==='cpu'?(active.untimed?elapsed.toFixed(1)+' s · sin reloj':elapsed.toFixed(1)+' s / '+limit+' s'):elapsed.toFixed(1)+' s';
- $('meta').textContent=(Number.isFinite(nodes)?formatNodes(nodes)+' · ':'')+timeText;
-}
 function begin(kind){
  if(gameOver||mode==='edit')return;
  if(kind==='cpu'){syncClock();if(flagged)return;}
@@ -1016,11 +1094,8 @@ function begin(kind){
  const id=++seq;
  request={id,kind,untimed,startedAt:performance.now(),lastNodes:null,lastInfo:null,data:{type:'search',id,base,moves:path.slice(0,cursor).map(x=>x.uci),depth,ms}};
  syncControls();
- $('depth').textContent='Prof. 0/'+depth;
- updateMeta(request,null);
  $('engine-state').textContent=kind==='cpu'?(untimed?'CPU analizando (sin reloj) · clic en «Forzar jugada» para mover':'CPU analizando ('+(ms/1000).toFixed(1)+' s asignados)…'):'Buscando jugadas…';
- evalClock=setInterval(()=>{if(request?.id===id)updateMeta(request,request.lastNodes);},250);
- if(compatible){startCompatible(request);return;}
+ if(compatible){startCompatible(request);refreshWatch();return;}
  try{
    if(!worker){
      if(!(wasm instanceof ArrayBuffer)||!wasm.byteLength)throw Error('El binario WASM no está disponible para iniciar el Worker.');
@@ -1039,42 +1114,41 @@ function begin(kind){
    engineTimeout=setTimeout(()=>{if(request?.id===id)workerFailed('El Worker no respondió a tiempo.');},timeoutMs);
    if(workerReady)worker.postMessage(request.data);
  }catch(e){workerFailed(e);}
+ refreshWatch();
 }
 function showEvaluation(info,final,active){
  if(!info||!info.move||typeof info.score!=='number')return;
  const whiteScore=info.score*(turn()==='w'?1:-1);
  const isMate=Math.abs(whiteScore)>29900;
+ let scoreText;
  if(isMate){
    const mateIn=Math.max(1,Math.ceil((MATE-Math.abs(whiteScore))/2));
-   $('score').textContent=(whiteScore>0?'+M':'-M')+mateIn;
-   $('eval-fill').style.width=(whiteScore>0?100:0)+'%';
+   scoreText=(whiteScore>0?'+M':'-M')+mateIn;
  }else{
-   $('score').textContent=(whiteScore>=0?'+':'')+(whiteScore/100).toFixed(2);
-   const pct=Math.max(4,Math.min(96,Math.round(50+50*Math.tanh(whiteScore/400))));
-   $('eval-fill').style.width=pct+'%';
+   scoreText=(whiteScore>=0?'+':'')+(whiteScore/100).toFixed(2);
  }
- const maxDepth=active?.data?.depth;
- const depthVal=Number.isFinite(info.depth)?info.depth:0;
- $('depth').textContent='Prof. '+depthVal+(Number.isFinite(maxDepth)?'/'+maxDepth:'');
- if(active&&Number.isFinite(info.nodes))active.lastNodes=info.nodes;
- updateMeta(active,info.nodes);
- const isCpu=active?.kind==='cpu';
- const stateLabel=isCpu
-   ?(final?'Evaluación final de la CPU':'CPU analizando')
-   :(final?'Evaluación completada':'Analizando posición');
- $('engine-state').textContent=stateLabel+(compatible?' · modo compatible':'');
- let pv;
- try{pv=board.variationSan(info.pv.join(' '),rule.Notation.SAN,true);}catch{pv=info.pv.join(' ');}
- $('pv').textContent=pv||info.pv.join(' ');
- const pvMoves=Array.isArray(info.pv)&&info.pv.length?info.pv.slice(0,4):[info.move];
+ if(final){
+   pushEngineLine(`bestmove ${info.move}`,'best');
+ }else{
+   const cls=isMate?'mate':(whiteScore>=0?'up':'down');
+   pushEngineLine(
+     `info depth ${info.depth}  score ${scoreText}  nodes ${formatNodes(info.nodes)}`,
+     cls
+   );
+ }
+ const rawPv=Array.isArray(info.pv)&&info.pv.length?info.pv:[info.move];
+ const pvMoves=rawPv.slice(0,4);
  const pvKey=pvMoves.join(' ');
  suggestion={move:info.move,pv:pvMoves};
- if(!isCpu){
-   if(final)$('blink').disabled=false;
-   if(pvKey!==lastHighlightedPv||final){lastHighlightedPv=pvKey;blink();}
- }else if(!final&&pvKey!==lastHighlightedPv){
+ if(pvKey!==lastHighlightedPv||final){
    lastHighlightedPv=pvKey;
-   blink();
+   let pvText;
+   try{pvText=board.variationSan(rawPv.join(' '),rule.Notation.SAN,true);}
+   catch{pvText=rawPv.join(' ');}
+   pushEngineLine(`pv ${pvText||rawPv.join(' ')}`,'pv');
+   const isCpu=active?.kind==='cpu';
+   if(!isCpu){if(final)$('blink').disabled=false;blink();}
+   else if(!final)blink();
  }
 }
 function pvSquares(pv){
