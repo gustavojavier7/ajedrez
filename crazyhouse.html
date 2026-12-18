@@ -97,14 +97,11 @@ dialog{border:1px solid var(--line);border-radius:9px;padding:17px;color:var(--i
 <p class="hint">Elegí una pieza del tablero o de la reserva y tocá una casilla marcada. También podés arrastrar con el mouse.</p>
 </section>
 <div class="aside">
-<section class="card panel" aria-label="Modo de juego">
-<h2>Modo de juego</h2>
-<div class="row"><button type="button" id="mode-analyze" class="mode" aria-pressed="true">Análisis</button><button type="button" id="mode-cpu" class="mode" aria-pressed="false">Contra CPU</button><button type="button" id="mode-edit" class="mode" aria-pressed="false">Editar tablero</button></div>
-<div class="row">
-<label class="compact">Mi color <select id="human"><option value="w">Blancas</option><option value="b">Negras</option></select></label>
-<label class="compact">Tiempo <select id="time-control"><option value="5">5 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="none">Sin reloj</option></select></label>
-</div>
-<div class="row"><button type="button" id="flip">Girar tablero</button><button type="button" id="reset">Reiniciar posición</button></div>
+<section class="card panel" aria-label="FEN de Crazyhouse">
+<h2>FEN de Crazyhouse</h2>
+<textarea id="fen" aria-label="FEN de Crazyhouse" spellcheck="false" rows="2" aria-describedby="error"></textarea>
+<div class="row"><button type="button" id="load">Cargar FEN</button><button type="button" id="copy">Copiar FEN</button><button type="button" id="start">Posición inicial</button><button type="button" id="example">Cargar ejemplo</button></div>
+<div id="error" role="status" aria-live="polite"></div>
 </section>
 <section class="card panel editor-panel" id="editor-panel" hidden aria-label="Editor de tablero">
 <h2>Editar tablero (borrador · 32 piezas)</h2>
@@ -143,13 +140,19 @@ dialog{border:1px solid var(--line);border-radius:9px;padding:17px;color:var(--i
 <div class="row"><button type="button" class="primary" id="analyze">Analizar posición</button><button type="button" id="force-move" disabled>Forzar jugada</button><button type="button" id="blink" disabled>Repetir titileo</button></div>
 <p class="hint">El gris titilante y la flecha azul marcan la sugerencia. Si el motor propone colocar una pieza, titila solo el destino.</p>
 </section>
+<section class="card panel" aria-label="Modo de juego">
+<h2>Modo de juego</h2>
+<div class="row"><button type="button" id="mode-analyze" class="mode" aria-pressed="true">Análisis</button><button type="button" id="mode-cpu" class="mode" aria-pressed="false">Contra CPU</button><button type="button" id="mode-edit" class="mode" aria-pressed="false">Editar tablero</button></div>
+<div class="row">
+<label class="compact">Mi color <select id="human"><option value="w">Blancas</option><option value="b">Negras</option></select></label>
+<label class="compact">Tiempo <select id="time-control"><option value="5">5 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="none">Sin reloj</option></select></label>
+</div>
+<div class="row"><button type="button" id="flip">Girar tablero</button><button type="button" id="reset">Reiniciar posición</button></div>
+</section>
 <section class="card panel" aria-label="Posición y jugadas">
 <h2>Posición y jugadas</h2>
 <div class="row"><button type="button" id="back" aria-label="Jugada anterior">‹ Atrás</button><button type="button" id="forward" aria-label="Jugada siguiente">Adelante ›</button><button type="button" id="live">Ir a la última</button></div>
 <div class="history" id="history" aria-label="Historial de jugadas"></div>
-<label class="compact" for="fen">FEN de Crazyhouse</label><textarea id="fen" spellcheck="false" rows="2" aria-describedby="error"></textarea>
-<div class="row"><button type="button" id="load">Cargar FEN</button><button type="button" id="copy">Copiar FEN</button><button type="button" id="start">Posición inicial</button><button type="button" id="example">Cargar ejemplo</button></div>
-<div id="error" role="status" aria-live="polite"></div>
 </section>
 </div></div>
 <details><summary>Licencia GNU GPL v3</summary><pre style="white-space:pre-wrap">GNU General Public License v3.0
